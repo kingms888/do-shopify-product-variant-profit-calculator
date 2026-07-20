@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Product Variant Profit Calculator | Etsy & Amazon Seller Tool</title>
+    <meta name="description" content="Compare profit margins across product variants (size, color) for Shopify, Etsy & Amazon sellers. Free pure frontend profit calculator with bulk CSV/JSON tools.">
+    <meta name="keywords" content="shopify profit calculator, etsy sellers, amazon sellers, csv to shopify bulk listing, json to csv converter, etsy keyword density, amazon product title seo, csv/json tools, developer tools, shopify store owners">
+    <meta name="author" content="ProfitCalc Pro">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://profitcalcpro.com/shopify-variant-profit-calculator">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f6f9fc;
+            color: #1a1a2e;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 2rem 1.5rem;
+            margin: 1rem 0;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0b2b3c;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .subhead {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            border-left: 4px solid #2a9d8f;
+            padding-left: 1rem;
+            margin: 0.5rem 0 1.5rem 0;
+            opacity: 0.85;
+        }
+        .seo-tagline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            font-size: 0.85rem;
+            color: #3d5a80;
+            margin-bottom: 1.5rem;
+            background: #eef4f8;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+        }
+        .seo-tagline span {
+            background: white;
+            padding: 0.15rem 0.8rem;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+        }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0 1rem;
+        }
+        @media (max-width: 700px) {
+            .tool-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            h1 { font-size: 1.6rem; }
+            .container { padding: 1.25rem; }
+        }
+        .input-area {
+            background: #fafcff;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .input-area h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #0f3b4a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .variant-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            background: white;
+            padding: 0.6rem 0.8rem;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            border: 1px solid #e9edf2;
+        }
+        .variant-row label {
+            font-weight: 500;
+            min-width: 60px;
+            font-size: 0.9rem;
+            color: #1e3a5f;
+        }
+        .variant-row input {
+            flex: 1;
+            min-width: 70px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d0d9e6;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.2s;
+        }
+        .variant-row input:focus {
+            border-color: #2a9d8f;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42,157,143,0.2);
+        }
+        .variant-row .remove-btn {
+            background: #fee2e2;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #b91c1c;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .variant-row .remove-btn:hover {
+            background: #fecaca;
+        }
+        .add-variant-btn {
+            background: #e6f0f5;
+            border: 1px dashed #2a9d8f;
+            color: #0f3b4a;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+            display: inline-block;
+        }
+        .add-variant-btn:hover {
+            background: #d0e4ed;
+            border-color: #1e7a6e;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+        .action-bar button {
+            background: #2a9d8f;
+            border: none;
+            color: white;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(42,157,143,0.2);
+        }
+        .action-bar button:hover {
+            background: #21867a;
+            transform: scale(1.02);
+        }
+        .action-bar .reset-btn {
+            background: #e2e8f0;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        .action-bar .reset-btn:hover {
+            background: #cbd5e1;
+        }
+        .results-area {
+            background: #fafcff;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .results-area h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #0f3b4a;
+        }
+        .profit-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .profit-table th {
+            background: #eef4f8;
+            text-align: left;
+            padding: 0.8rem 0.6rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            font-size: 0.85rem;
+        }
+        .profit-table td {
+            padding: 0.8rem 0.6rem;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.9rem;
+        }
+        .profit-table tr:last-child td {
+            border-bottom: none;
+        }
+        .profit-high {
+            color: #0b6e4f;
+            font-weight: 600;
+        }
+        .profit-low {
+            color: #a43333;
+        }
+        .summary-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            flex: 1;
+            min-width: 120px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .summary-card .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #64748b;
+        }
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0b2b3c;
+        }
+        .ad-placeholder {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            margin: 2rem 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #dce5ec;
+        }
+        .ad-placeholder span {
+            font-weight: 500;
+            color: #1e3a5f;
+        }
+        .ad-placeholder .ad-badge {
+            background: #2a9d8f;
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .affiliate-resources {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid #e2e8f0;
+        }
+        .affiliate-resources h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            color: #0f3b4a;
+        }
+        .affiliate-resources ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.5rem;
+        }
+        .affiliate-resources li a {
+            color: #1e6b5e;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted #b0c4d9;
+        }
+        .affiliate-resources li a:hover {
+            color: #0a3d35;
+        }
+        .privacy-note {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.8rem;
+            color: #334155;
+            margin-top: 1.5rem;
+            display: inline-block;
+            border: 1px solid #dce5ec;
+        }
+        .footer-meta {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #5e6f8d;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+        .inline-tip {
+            background: #e6f7f4;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #115544;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📊 Variant Profit Calculator</h1>
+        <div class="subhead">Shopify · Etsy · Amazon — compare margins across sizes, colors & SKUs</div>
+        <div class="seo-tagline">
+            <span>#1 Shopify profit calculator</span>
+            <span>csv to shopify bulk listing</span>
+            <span>etsy keyword density</span>
+            <span>json to csv converter</span>
+            <span>amazon product title seo</span>
+        </div>
+    </header>
+
+    <!-- CORE TOOL -->
+    <div class="tool-grid">
+        <div class="input-area">
+            <h2>✏️ Variants</h2>
+            <div id="variantContainer">
+                <!-- dynamic variant rows injected by JS -->
+            </div>
+            <button class="add-variant-btn" id="addVariantBtn">+ Add variant</button>
+            <div class="action-bar">
+                <button id="calculateBtn">Calculate profit</button>
+                <button class="reset-btn" id="resetBtn">Reset</button>
+            </div>
+            <div class="inline-tip">💡 Enter cost & price per variant. Profit = price − cost.</div>
+        </div>
+
+        <div class="results-area">
+            <h2>📈 Profit comparison</h2>
+            <div id="resultsTableWrapper">
+                <table class="profit-table" id="profitTable">
+                    <thead>
+                        <tr><th>Variant</th><th>Cost ($)</th><th>Price ($)</th><th>Profit ($)</th><th>Margin %</th></tr>
+                    </thead>
+                    <tbody id="profitTableBody">
+                        <tr><td colspan="5" style="text-align:center; color:#6b7a8f;">Add variants and calculate</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="summary-cards" id="summaryCards">
+                <div class="summary-card"><div class="label">Best variant</div><div class="value" id="bestVariant">—</div></div>
+                <div class="summary-card"><div class="label">Avg profit</div><div class="value" id="avgProfit">$0</div></div>
+                <div class="summary-card"><div class="label">Total profit</div><div class="value" id="totalProfit">$0</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AD PLACEHOLDER (visible) -->
+    <div class="ad-placeholder">
+        <span><strong>📦 Shopify Bulk CSV Tool</strong> — Convert CSV to Shopify listings in one click</span>
+        <span class="ad-badge">Ad</span>
+    </div>
+
+    <!-- AFFILIATE / RESOURCE PLACEHOLDER -->
+    <div class="affiliate-resources">
+        <h3>🔗 Recommended tools for sellers</h3>
+        <ul>
+            <li><a href="#">CSV to Shopify Bulk Listing (affiliate)</a></li>
+            <li><a href="#">JSON to CSV converter for Etsy</a></li>
+            <li><a href="#">Amazon Product Title SEO checker</a></li>
+            <li><a href="#">Etsy Keyword Density Analyzer</a></li>
+        </ul>
+    </div>
+
+    <!-- PRIVACY NOTE + METRICS -->
+    <div class="privacy-note">
+        🔒 Events may be counted anonymously for product improvement. No personal data collected.
+    </div>
+    <div class="footer-meta">
+        <span>Shopify Product Variant Profit Calculator · v1.0 · Pure frontend</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // ---------- DOM refs ----------
+        const container = document.getElementById('variantContainer');
+        const addBtn = document.getElementById('addVariantBtn');
+        const calcBtn = document.getElementById('calculateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const tbody = document.getElementById('profitTableBody');
+        const bestVariantSpan = document.getElementById('bestVariant');
+        const avgProfitSpan = document.getElementById('avgProfit');
+        const totalProfitSpan = document.getElementById('totalProfit');
+
+        // ---------- state ----------
+        let variantCount = 0;
+        const defaultVariants = [
+            { name: 'Small', cost: 8.00, price: 19.99 },
+            { name: 'Medium', cost: 9.50, price: 24.99 },
+            { name: 'Large', cost: 11.00, price: 29.99 }
+        ];
+
+        // ---------- helpers ----------
+        function createVariantRow(name = '', cost = '', price = '') {
+            const id = `variant-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+            const div = document.createElement('div');
+            div.className = 'variant-row';
+            div.dataset.id = id;
+
+            div.innerHTML = `
+                <label>Name</label>
+                <input type="text" class="v-name" placeholder="e.g. Red / XL" value="${escapeHtml(name)}">
+                <label>Cost $</label>
+                <input type="number" class="v-cost" step="0.01" min="0" placeholder="0.00" value="${cost !== '' ? cost : ''}">
+                <label>Price $</label>
+                <input type="number" class="v-price" step="0.01" min="0" placeholder="0.00" value="${price !== '' ? price : ''}">
+                <button class="remove-btn" data-id="${id}">✕</button>
+            `;
+            // remove handler
+            div.querySelector('.remove-btn').addEventListener('click', function(e) {
+                const row = this.closest('.variant-row');
+                if (row && container.contains(row)) {
+                    container.removeChild(row);
+                    reportEvent('remove_variant', { variantId: row.dataset.id });
+                }
+            });
+            return div;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        function getVariantsFromDOM() {
+            const rows = container.querySelectorAll('.variant-row');
+            const variants = [];
+            rows.forEach(row => {
+                const nameInput = row.querySelector('.v-name');
+                const costInput = row.querySelector('.v-cost');
+                const priceInput = row.querySelector('.v-price');
+                const name = nameInput ? nameInput.value.trim() : '';
+                const cost = parseFloat(costInput ? costInput.value : '');
+                const price = parseFloat(priceInput ? priceInput.value : '');
+                if (name !== '' && !isNaN(cost) && !isNaN(price) && cost >= 0 && price >= 0) {
+                    variants.push({ name, cost, price });
+                }
+            });
+            return variants;
+        }
+
+        function renderResults() {
+            const variants = getVariantsFromDOM();
+            if (variants.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#6b7a8f;">Add variants with valid values</td></tr>`;
+                bestVariantSpan.textContent = '—';
+                avgProfitSpan.textContent = '$0';
+                totalProfitSpan.textContent = '$0';
+                return;
+            }
+
+            // compute profits
+            const enriched = variants.map(v => {
+                const profit = v.price - v.cost;
+                const margin = v.price > 0 ? (profit / v.price) * 100 : 0;
+                return { ...v, profit, margin };
+            });
+
+            // best variant (highest profit)
+            let best = enriched.reduce((max, v) => v.profit > max.profit ? v : max, enriched[0]);
+            const totalProfit = enriched.reduce((sum, v) => sum + v.profit, 0);
+            const avgProfit = totalProfit / enriched.length;
+
+            // build table rows
+            let html = '';
+            enriched.forEach(v => {
+                const marginFormatted = v.margin.toFixed(1);
+                const profitFormatted = v.profit.toFixed(2);
+                const isBest = v.name === best.name && v.profit === best.profit;
+                html += `<tr>
+                    <td>${escapeHtml(v.name)} ${isBest ? '⭐' : ''}</td>
+                    <td>$${v.cost.toFixed(2)}</td>
+                    <td>$${v.price.toFixed(2)}</td>
+                    <td class="${v.profit >= 0 ? 'profit-high' : 'profit-low'}">$${profitFormatted}</td>
+                    <td>${marginFormatted}%</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+
+            bestVariantSpan.textContent = escapeHtml(best.name) + ` ($${best.profit.toFixed(2)})`;
+            avgProfitSpan.textContent = `$${avgProfit.toFixed(2)}`;
+            totalProfitSpan.textContent = `$${totalProfit.toFixed(2)}`;
+
+            reportEvent('calculate_profit', { variantCount: variants.length, totalProfit: totalProfit.toFixed(2) });
+        }
+
+        // ---------- init default variants ----------
+        function loadDefaultVariants() {
+            container.innerHTML = '';
+            defaultVariants.forEach(v => {
+                const row = createVariantRow(v.name, v.cost, v.price);
+                container.appendChild(row);
+            });
+            renderResults();
+        }
+
+        // ---------- add variant ----------
+        function addVariant() {
+            const row = createVariantRow('', '', '');
+            container.appendChild(row);
+            reportEvent('add_variant', {});
+        }
+
+        // ---------- reset ----------
+        function resetTool() {
+            loadDefaultVariants();
+            reportEvent('reset_tool', {});
+        }
+
+        // ---------- reportEvent (global) ----------
+        window.reportEvent = function(name, payload) {
+            if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.length > 0) {
+                try {
+                    const body = JSON.stringify({ event: name, payload: payload || {}, timestamp: new Date().toISOString() });
+                    fetch(window.ORGANISM_METRICS_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: body,
+                        keepalive: true
+                    }).catch(() => {});
+                } catch (e) {
+                    // silent
+                }
+            }
+        };
+
+        // ---------- event listeners ----------
+        addBtn.addEventListener('click', addVariant);
+        calcBtn.addEventListener('click', renderResults);
+        resetBtn.addEventListener('click', resetTool);
+
+        // optional: live update on enter? we keep manual calculate
+
+        // ---------- boot ----------
+        loadDefaultVariants();
+
+        // also report page view
+        reportEvent('page_view', { tool: 'shopify_variant_profit_calculator' });
+
+        // expose for debugging
+        window.__debugGetVariants = getVariantsFromDOM;
+    })();
+</script>
+
+<!-- privacy note visible in DOM, no hidden tracking -->
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
